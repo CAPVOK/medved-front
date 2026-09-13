@@ -18,6 +18,10 @@ To recreate this project with the same configuration:
 npx sv@0.17.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" tailwindcss="plugins:none" ai-tools="ide:claude-code+delivery:plugin" --install npm medved-front
 ```
 
+## UI components
+
+This project uses [shadcn-svelte](https://shadcn-svelte.com) for UI components (config in `components.json`) with [Phosphor Icons](https://phosphoricons.com) ([`phosphor-svelte`](https://www.npmjs.com/package/phosphor-svelte)) as the icon library.
+
 ## Developing
 
 Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
