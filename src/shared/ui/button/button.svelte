@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { type VariantProps, tv } from 'tailwind-variants';
-	import { cn, type WithElementRef } from '$lib/utils.js';
+	import { cn, type WithElementRef } from '@/shared/lib/cn.js';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	export const buttonVariants = tv({
@@ -61,6 +61,10 @@
 </script>
 
 {#if href}
+	<!-- `href` is a caller-supplied prop (internal route or external URL), not a route known
+		here, so `resolve()` can't be applied; the caller is responsible for resolving internal
+		links before passing `href` in. -->
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
 		bind:this={ref}
 		data-slot="button"
@@ -73,6 +77,7 @@
 	>
 		{@render children?.()}
 	</a>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
 	<button
 		bind:this={ref}

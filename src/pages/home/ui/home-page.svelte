@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { Button } from '@/shared/ui/button';
 	import { toggleMode } from 'mode-watcher';
 	import { DownloadIcon, MoonIcon, SunIcon } from 'phosphor-svelte';
 </script>
@@ -67,21 +67,5 @@
 	.card p {
 		font-size: 0.875rem;
 		color: var(--muted-foreground);
-	}
-
-	.card-button {
-		margin-top: 0.75rem;
-		height: 2.25rem;
-		padding: 0 0.75rem;
-		border-radius: 4rem;
-		border: 1px solid var(--border);
-		background: var(--background);
-		font-size: 0.875rem;
-		font-weight: 500;
-		cursor: pointer;
-	}
-
-	.card-button:hover {
-		background: var(--muted);
 	}
 </style>
