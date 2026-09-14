@@ -23,6 +23,14 @@ src/
 
 [shadcn-svelte](https://shadcn-svelte.com) (config in `components.json`) with [Phosphor Icons](https://phosphoricons.com) — see [ADR-0002](docs/adr/0002-shadcn-svelte.md).
 
+## API client
+
+TypeScript client generated from the backend's OpenAPI schema — see [ADR-0003](docs/adr/0003-api-client-codegen.md). Copy `.env.example` to `.env`, then with `medved-back` running (`npm run start:dev`, port 3000):
+
+```sh
+npm run api:generate
+```
+
 ## Developing
 
 ```sh
