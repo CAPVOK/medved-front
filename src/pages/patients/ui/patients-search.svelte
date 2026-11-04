@@ -32,7 +32,7 @@
 	.search {
 		position: relative;
 		width: 100%;
-		max-width: 22rem;
+		max-width: 30rem;
 	}
 
 	.icon {

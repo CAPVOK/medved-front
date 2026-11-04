@@ -16,10 +16,9 @@
 <AppHeader
 	email={user.email}
 	pathname={page.url.pathname}
-	crumbs={breadcrumbs.items}
 	logoutPending={logout.pending}
 	onLogout={logout.run}
 />
-<AppContent>
+<AppContent crumbs={breadcrumbs.items}>
 	{@render children()}
 </AppContent>
