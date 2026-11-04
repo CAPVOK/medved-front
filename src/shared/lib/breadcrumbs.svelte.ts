@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
 
-/** Звено пути в шапке. Последнее — текущая страница, без ссылки. */
+/** Звено пути над страницей. Последнее — текущая страница, без ссылки. */
 export interface Crumb {
 	label: string;
 	href?: string;
@@ -12,7 +12,7 @@ class BreadcrumbTrail {
 	items = $state.raw<Crumb[]>([]);
 }
 
-/** Layout заводит путь, который читает шапка и заполняют страницы. */
+/** Layout заводит путь, который показывает над страницей и заполняют сами страницы. */
 export function provideBreadcrumbs(): BreadcrumbTrail {
 	return setContext(KEY, new BreadcrumbTrail());
 }

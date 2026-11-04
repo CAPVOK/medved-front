@@ -11,6 +11,13 @@ export const SEX_LABELS: Record<Sex, string> = {
 
 export const SEX_OPTIONS = Object.entries(SEX_LABELS) as [Sex, string][];
 
+/** Пол человека в сводке и списке: «мужчина», а не «мужской». */
+export const SEX_NOUNS: Record<Sex, string> = {
+	male: 'мужчина',
+	female: 'женщина',
+	unknown: 'пол неизвестен'
+};
+
 /**
  * Дата рождения приходит как `YYYY-MM-DD` и выводится без разбора в `Date`:
  * конструктор привязал бы её к полуночи в часовом поясе браузера и у части

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { Button } from '@/shared/ui/button';
 	import * as Card from '@/shared/ui/card';
 	import * as Field from '@/shared/ui/field';
@@ -15,10 +14,12 @@
 		/** Ошибки по полям из ответа API: `{ fullName: 'текст' }`. */
 		errors: Record<string, string>;
 		pending: boolean;
+		/** Куда ведёт «Отмена»: к пациенту при изменении, к списку при создании. */
+		cancelHref: string;
 		onSubmit: () => void;
 	}
 
-	let { values = $bindable(), errors, pending, onSubmit }: Props = $props();
+	let { values = $bindable(), errors, pending, cancelHref, onSubmit }: Props = $props();
 
 	const invalid = (field: keyof PatientFormValues) => (errors[field] ? true : undefined);
 </script>
@@ -115,7 +116,8 @@
 		</Card.Content>
 		<Card.Footer>
 			<div class="actions">
-				<Button href={resolve('/patients')} variant="outline">Отмена</Button>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href уже прошёл resolve() у вызывающего -->
+				<Button href={cancelHref} variant="outline">Отмена</Button>
 				<Button type="submit" disabled={pending}>
 					{#if pending}<Spinner data-icon="inline-start" aria-label="Сохранение" />{/if}
 					Сохранить

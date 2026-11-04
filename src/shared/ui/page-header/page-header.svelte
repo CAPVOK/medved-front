@@ -20,16 +20,22 @@
 	.page-header {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: space-between;
 		gap: 1rem;
 	}
 
 	h1 {
-		font-size: 1.5rem;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-		line-height: 1.2;
+		font-size: 1.875rem;
+		font-weight: 650;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+
+	@media (min-width: 640px) {
+		h1 {
+			font-size: 2.5rem;
+		}
 	}
 
 	.actions {

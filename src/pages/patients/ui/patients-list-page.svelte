@@ -33,7 +33,7 @@
 {#snippet addPatient()}
 	<Button href={resolve('/patients/new')}>
 		<PlusIcon data-icon="inline-start" />
-		Добавить пациента
+		Новый пациент
 	</Button>
 {/snippet}
 

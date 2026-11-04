@@ -65,7 +65,7 @@ export class PatientForm {
 					: patientsControllerCreate({ body })
 			);
 			notifySuccess(patientId ? 'Изменения сохранены' : 'Пациент добавлен');
-			await goto(resolve('/patients'));
+			await goto(patientId ? resolve(`/patients/${patientId}`) : resolve('/patients'));
 		} catch (error) {
 			const problem = toProblem(error, FAILED);
 			this.errors = problem.fieldErrors;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { useBreadcrumbs } from '@/shared/lib/breadcrumbs.svelte';
 	import { loadOnMount } from '@/shared/lib/load-on-mount';
@@ -14,7 +15,13 @@
 	loadOnMount(patient);
 
 	useBreadcrumbs(() =>
-		patient.data ? [patientsCrumb(), { label: patient.data.fullName }] : [patientsCrumb()]
+		patient.data
+			? [
+					patientsCrumb(),
+					{ label: patient.data.fullName, href: resolve(`/patients/${patient.data.id}`) },
+					{ label: 'Изменение' }
+				]
+			: [patientsCrumb()]
 	);
 </script>
 

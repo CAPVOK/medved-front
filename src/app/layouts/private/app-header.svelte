@@ -1,112 +1,85 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { KeyIcon, SignOutIcon } from 'phosphor-svelte';
-	import type { Crumb } from '@/shared/lib/breadcrumbs.svelte';
-	import * as Breadcrumb from '@/shared/ui/breadcrumb';
 	import * as DropdownMenu from '@/shared/ui/dropdown-menu';
 	import { ThemeToggle } from '@/shared/ui/theme-toggle';
 
 	interface Props {
 		email: string;
 		pathname: string;
-		crumbs: Crumb[];
 		logoutPending: boolean;
 		onLogout: () => void;
 	}
 
-	let { email, pathname, crumbs, logoutPending, onLogout }: Props = $props();
+	let { email, pathname, logoutPending, onLogout }: Props = $props();
 
 	const isActive = (section: string) => pathname === section || pathname.startsWith(`${section}/`);
+	const initial = $derived(email.charAt(0).toUpperCase());
 </script>
 
 <header class="header">
-	<div class="bar">
-		<a class="brand" href={resolve('/patients')}>
-			<span class="mark" aria-hidden="true">M</span>
-			<span class="wordmark" class:compact={crumbs.length > 0}>Medved</span>
-		</a>
+	<a class="brand" href={resolve('/patients')}>
+		<span class="mark" aria-hidden="true">M</span>
+		<span>Medved</span>
+	</a>
 
-		{#if crumbs.length > 0}
-			<div class="trail">
-				<Breadcrumb.Root>
-					<Breadcrumb.List>
-						{#each crumbs as crumb, index (index)}
-							<Breadcrumb.Separator>/</Breadcrumb.Separator>
-							<Breadcrumb.Item>
-								{#if crumb.href && index < crumbs.length - 1}
-									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href уже прошёл resolve() на странице -->
-									<Breadcrumb.Link href={crumb.href}>{crumb.label}</Breadcrumb.Link>
-								{:else}
-									<Breadcrumb.Page>{crumb.label}</Breadcrumb.Page>
-								{/if}
-							</Breadcrumb.Item>
-						{/each}
-					</Breadcrumb.List>
-				</Breadcrumb.Root>
-			</div>
-		{/if}
-
-		<div class="end">
-			<ThemeToggle />
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger class="avatar" aria-label="Учётная запись">
-					{email.charAt(0).toUpperCase()}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="end">
-					<DropdownMenu.Label>{email}</DropdownMenu.Label>
-					<DropdownMenu.Separator />
-					<DropdownMenu.Group>
-						<DropdownMenu.Item>
-							{#snippet child({ props })}
-								<a href={resolve('/change-password')} {...props}>
-									<KeyIcon />
-									Сменить пароль
-								</a>
-							{/snippet}
-						</DropdownMenu.Item>
-						<DropdownMenu.Item disabled={logoutPending} onSelect={onLogout}>
-							<SignOutIcon />
-							Выйти
-						</DropdownMenu.Item>
-					</DropdownMenu.Group>
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
-		</div>
-	</div>
-
-	<nav class="tabs" aria-label="Разделы">
+	<nav class="sections" aria-label="Разделы">
 		<a
+			class="section"
 			href={resolve('/patients')}
-			aria-current={isActive('/patients') ? 'page' : undefined}
-			class="tab">Пациенты</a
+			aria-current={isActive('/patients') ? 'page' : undefined}>Пациенты</a
 		>
 		<a
+			class="section"
 			href={resolve('/encounters')}
-			aria-current={isActive('/encounters') ? 'page' : undefined}
-			class="tab">Приёмы</a
+			aria-current={isActive('/encounters') ? 'page' : undefined}>Приёмы</a
 		>
 	</nav>
+
+	<div class="end">
+		<ThemeToggle />
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger class="avatar" aria-label="Учётная запись">
+				{initial}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end" class="account-menu">
+				<div class="who">
+					<span class="avatar avatar-lg" aria-hidden="true">{initial}</span>
+					<span class="email">{email}</span>
+				</div>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item>
+					{#snippet child({ props })}
+						<a href={resolve('/change-password')} {...props}>
+							<KeyIcon />
+							Сменить пароль
+						</a>
+					{/snippet}
+				</DropdownMenu.Item>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item disabled={logoutPending} onSelect={onLogout}>
+					<SignOutIcon />
+					Выйти
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+	</div>
 </header>
 
 <style>
-	/* Верхний ярус уезжает при прокрутке, вкладки остаются у края экрана. */
 	.header {
-		--bar-height: 3.5rem;
-
 		position: sticky;
-		top: calc(var(--bar-height) * -1);
+		top: 0;
 		z-index: 10;
-		border-bottom: 1px solid var(--border);
-		background: color-mix(in oklch, var(--background) 92%, transparent);
-		backdrop-filter: blur(10px);
-	}
-
-	.bar {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
-		height: var(--bar-height);
-		padding-inline: 1rem;
+		gap: 0.5rem 1.5rem;
+		min-height: 3.5rem;
+		padding: 0.625rem 1rem;
+		border-bottom: 1px solid var(--border);
+		background: color-mix(in oklch, var(--canvas) 80%, transparent);
+		backdrop-filter: saturate(1.8) blur(20px);
 	}
 
 	.brand {
@@ -115,138 +88,146 @@
 		align-items: center;
 		gap: 0.625rem;
 		border-radius: var(--radius);
+		font-size: 0.9375rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
 	}
 
+	/* Знак — единственное место, где шкала графиков работает как фирменный цвет. */
 	.mark {
 		display: grid;
 		place-items: center;
 		width: 1.75rem;
 		height: 1.75rem;
-		border-radius: calc(var(--radius) * 0.8);
-		background: var(--foreground);
-		color: var(--background);
-		font-size: 0.875rem;
+		border-radius: 0.5rem;
+		background: linear-gradient(145deg, var(--chart-2), var(--chart-5));
+		box-shadow: inset 0 1px 0 color-mix(in oklch, var(--primary-foreground) 25%, transparent);
+		color: var(--primary-foreground);
+		font-size: 0.8125rem;
 		font-weight: 700;
 	}
 
-	.wordmark {
-		font-weight: 600;
-		letter-spacing: -0.01em;
+	:global(.dark) .mark {
+		color: var(--foreground);
 	}
 
-	.trail {
-		min-width: 0;
-		overflow: hidden;
+	.sections {
+		display: flex;
+		gap: 0.125rem;
+		order: 3;
+		flex-basis: 100%;
+		overflow-x: auto;
 	}
 
-	.trail :global([data-slot='breadcrumb-list']) {
-		flex-wrap: nowrap;
-	}
-
-	.trail :global([data-slot='breadcrumb-separator']) {
-		color: var(--border);
-		font-size: 1.125rem;
-		font-weight: 300;
-	}
-
-	.trail :global([data-slot='breadcrumb-item']) {
-		min-width: 0;
-		white-space: nowrap;
-	}
-
-	.trail :global([data-slot='breadcrumb-page']) {
-		overflow: hidden;
+	.section {
+		display: inline-flex;
+		align-items: center;
+		height: 2rem;
+		padding-inline: 0.875rem;
+		border-radius: 9999px;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
 		font-weight: 500;
-		text-overflow: ellipsis;
+		white-space: nowrap;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+
+	.section:hover {
+		color: var(--foreground);
+		background: var(--muted);
+	}
+
+	.section[aria-current='page'] {
+		color: var(--foreground);
+		background: var(--muted);
 	}
 
 	.end {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.375rem;
 		margin-left: auto;
 	}
 
-	.end :global(.avatar) {
+	.header :global(.avatar),
+	:global(.account-menu) .avatar {
 		display: grid;
 		place-items: center;
+		flex-shrink: 0;
 		width: 2rem;
 		height: 2rem;
-		margin-left: 0.25rem;
 		border-radius: 9999px;
-		background: var(--muted);
-		color: var(--foreground);
+		background: radial-gradient(
+			120% 120% at 30% 20%,
+			color-mix(in oklch, var(--chart-1) 38%, var(--card)),
+			color-mix(in oklch, var(--chart-2) 14%, var(--card))
+		);
+		box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--chart-2) 22%, transparent);
+		color: var(--highlight);
 		font-size: 0.8125rem;
 		font-weight: 600;
 		transition: box-shadow 0.15s;
 	}
 
-	.end :global(.avatar:hover),
-	.end :global(.avatar[data-state='open']) {
-		box-shadow: 0 0 0 2px var(--border);
+	.header :global(.avatar[data-state='open']) {
+		box-shadow:
+			inset 0 0 0 1px color-mix(in oklch, var(--chart-2) 22%, transparent),
+			0 0 0 3px var(--canvas),
+			0 0 0 5px color-mix(in oklch, var(--chart-2) 45%, transparent);
 	}
 
-	.end :global(.avatar:focus-visible) {
+	.header :global(.avatar:focus-visible),
+	.section:focus-visible,
+	.brand:focus-visible {
 		outline: 2px solid var(--ring);
 		outline-offset: 2px;
 	}
 
-	.tabs {
-		display: flex;
-		gap: 0.25rem;
-		padding-inline: 0.5rem;
-		overflow-x: auto;
+	:global(.account-menu) {
+		min-width: 16rem;
 	}
 
-	.tab {
-		position: relative;
-		padding: 0.75rem 0.75rem 0.875rem;
-		color: var(--muted-foreground);
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.5rem 0.625rem 0.625rem;
+	}
+
+	.avatar-lg {
+		width: 2.5rem;
+		height: 2.5rem;
+		font-size: 0.9375rem;
+	}
+
+	.email {
+		overflow: hidden;
 		font-size: 0.875rem;
 		font-weight: 500;
+		text-overflow: ellipsis;
 		white-space: nowrap;
-		transition: color 0.15s;
-	}
-
-	.tab:hover {
-		color: var(--foreground);
-	}
-
-	.tab[aria-current='page'] {
-		color: var(--foreground);
-	}
-
-	.tab[aria-current='page']::after {
-		position: absolute;
-		right: 0.75rem;
-		bottom: -1px;
-		left: 0.75rem;
-		height: 2px;
-		border-radius: 2px;
-		background: var(--foreground);
-		content: '';
-	}
-
-	.tab:focus-visible,
-	.brand:focus-visible {
-		outline: 2px solid var(--ring);
-		outline-offset: -2px;
-		border-radius: var(--radius);
-	}
-
-	@media (max-width: 479px) {
-		.wordmark.compact {
-			display: none;
-		}
 	}
 
 	@media (min-width: 640px) {
-		.bar {
+		.header {
+			flex-wrap: nowrap;
+			height: 3.5rem;
+			padding-block: 0;
 			padding-inline: 1.5rem;
 		}
 
-		.tabs {
-			padding-inline: 1rem;
+		.sections {
+			order: 0;
+			flex-basis: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.section,
+		.header :global(.avatar) {
+			transition: none;
 		}
 	}
 </style>

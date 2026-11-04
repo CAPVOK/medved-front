@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import type { PatientResponseDto } from '@/shared/api/generated';
 	import { PageHeader } from '@/shared/ui/page-header';
@@ -17,5 +18,6 @@
 	bind:values={form.values}
 	errors={form.errors}
 	pending={form.pending}
+	cancelHref={patient ? resolve(`/patients/${patient.id}`) : resolve('/patients')}
 	onSubmit={form.submit}
 />
