@@ -1,24 +1,30 @@
-import { createClient, createConfig, type Client } from './generated/client';
+import { browser } from '$app/environment';
+import { authRedirectFor } from '@/shared/auth';
 import { client as defaultClient } from './generated/client.gen';
 
 /**
- * Points the default (browser-side) generated client at the backend. Call once, e.g. from
- * the root `+layout.ts`, before any generated SDK function is used without an explicit
- * `client` option.
+ * Отказы, связанные с сессией, разбираются в одном месте: иначе каждая
+ * страница повторяла бы проверку кода ошибки и рано или поздно расходилась.
  */
-export function configureApiClient(baseUrl: string): void {
-	defaultClient.setConfig({ baseUrl });
+async function browserFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+	const response = await globalThis.fetch(input, init);
+	if (response.status !== 401 && response.status !== 403) return response;
+
+	const body = (await response
+		.clone()
+		.json()
+		.catch(() => null)) as { error?: { code?: string } } | null;
+	const target = authRedirectFor(body?.error?.code, new URL(window.location.href));
+	if (target) window.location.replace(target);
+	return response;
 }
 
-/**
- * Creates a client bound to a specific `fetch` — pass SvelteKit's `event.fetch` in `load`
- * functions and form actions instead of using the default client. SvelteKit's `fetch`
- * forwards cookies/credentials correctly during SSR and lets SvelteKit dedupe/inline the
- * request into the initial HTML; the global `fetch` does neither.
- *
- * Generated SDK functions accept this via their `client` option:
- * `patientsControllerFindAll({ client: createServerApiClient(event.fetch, baseUrl) })`.
- */
-export function createServerApiClient(fetch: typeof globalThis.fetch, baseUrl: string): Client {
-	return createClient(createConfig({ baseUrl, fetch }));
+export function configureApiClient(): void {
+	if (!browser) return;
+	defaultClient.setConfig({
+		baseUrl: '',
+		credentials: 'same-origin',
+		headers: { 'X-Medved-Request': '1' },
+		fetch: browserFetch
+	});
 }

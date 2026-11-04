@@ -4,23 +4,17 @@ export type ClientOptions = {
     baseUrl: string;
 };
 
-export type PatientResponseDto = {
-    /**
-     * Идентификатор пациента.
-     */
-    id: string;
-    /**
-     * Отображаемое имя пациента.
-     */
-    displayName: string;
-    /**
-     * Дата и время создания записи.
-     */
-    createdAt: string;
-    /**
-     * Дата и время последнего изменения записи.
-     */
-    updatedAt: string;
+export type LoginDto = {
+    email: string;
+};
+
+export type IdentityResponseDto = {
+    userId: string;
+    email: string;
+    organizationId: string;
+    membershipId: string;
+    role: 'doctor';
+    mustChangePassword: boolean;
 };
 
 export type FieldError = {
@@ -48,10 +42,6 @@ export type ErrorBodyDto = {
      */
     message: string;
     /**
-     * Корреляция ответа с логами при обращении в поддержку.
-     */
-    requestId: string;
-    /**
      * Пофайловые ошибки формы. Присутствует только при VALIDATION_FAILED.
      */
     details?: Array<FieldError>;
@@ -61,32 +51,305 @@ export type ErrorResponseBody = {
     error: ErrorBodyDto;
 };
 
+export type ChangePasswordDto = {
+    currentPassword: string;
+    newPassword: string;
+};
+
+export type PatientResponseDto = {
+    /**
+     * Идентификатор пациента.
+     */
+    id: string;
+    /**
+     * Полное имя пациента.
+     */
+    fullName: string;
+    /**
+     * Дата рождения, YYYY-MM-DD.
+     */
+    birthDate: string;
+    /**
+     * Медицинский пол.
+     */
+    sex: 'male' | 'female' | 'unknown';
+    /**
+     * Контактный телефон.
+     */
+    phone?: string | null;
+    /**
+     * Контактный email.
+     */
+    email?: string | null;
+    /**
+     * Общая заметка о пациенте.
+     */
+    note?: string | null;
+    /**
+     * Дата и время создания записи.
+     */
+    createdAt: string;
+    /**
+     * Дата и время последнего изменения записи.
+     */
+    updatedAt: string;
+};
+
+export type PatientsPageDto = {
+    /**
+     * Элементы страницы.
+     */
+    items: Array<PatientResponseDto>;
+    /**
+     * Курсор следующей страницы; `null`, если страница последняя.
+     */
+    nextCursor: string | null;
+};
+
+export type SearchPatientsDto = {
+    /**
+     * Сколько записей вернуть.
+     */
+    limit?: number;
+    /**
+     * Курсор из `nextCursor` предыдущего ответа. Значение opaque: разбирать и конструировать его клиент не должен.
+     */
+    cursor?: string;
+    /**
+     * Фрагмент имени; подстрока без учёта регистра. Отсутствует или пустая строка — страница без фильтра.
+     */
+    query?: string;
+};
+
 export type CreatePatientDto = {
     /**
-     * Отображаемое имя пациента.
+     * Полное имя пациента.
      */
-    displayName: string;
+    fullName: string;
+    /**
+     * Дата рождения, YYYY-MM-DD.
+     */
+    birthDate: string;
+    /**
+     * Медицинский пол.
+     */
+    sex: 'male' | 'female' | 'unknown';
+    /**
+     * Контактный телефон. Проверяется на правдоподобие, пациента не идентифицирует.
+     */
+    phone?: string | null;
+    /**
+     * Контактный email. Пациента не идентифицирует.
+     */
+    email?: string | null;
+    /**
+     * Общая заметка о пациенте.
+     */
+    note?: string | null;
 };
 
 export type UpdatePatientDto = {
     /**
-     * Отображаемое имя пациента.
+     * Полное имя пациента.
      */
-    displayName: string;
+    fullName?: string;
+    /**
+     * Дата рождения, YYYY-MM-DD.
+     */
+    birthDate?: string;
+    /**
+     * Медицинский пол.
+     */
+    sex?: 'male' | 'female' | 'unknown';
+    /**
+     * Контактный телефон. Проверяется на правдоподобие, пациента не идентифицирует.
+     */
+    phone?: string | null;
+    /**
+     * Контактный email. Пациента не идентифицирует.
+     */
+    email?: string | null;
+    /**
+     * Общая заметка о пациенте.
+     */
+    note?: string | null;
 };
+
+export type LoginDtoWritable = {
+    email: string;
+    password: string;
+};
+
+export type IdentityControllerLoginData = {
+    body: LoginDtoWritable;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/login';
+};
+
+export type IdentityControllerLoginErrors = {
+    /**
+     * Некорректные данные.
+     */
+    400: ErrorResponseBody;
+    /**
+     * Неверные данные для входа.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Запрос с недоверенного источника.
+     */
+    403: ErrorResponseBody;
+    /**
+     * Слишком много попыток.
+     */
+    429: ErrorResponseBody;
+};
+
+export type IdentityControllerLoginError = IdentityControllerLoginErrors[keyof IdentityControllerLoginErrors];
+
+export type IdentityControllerLoginResponses = {
+    /**
+     * Сессия создана.
+     */
+    200: IdentityResponseDto;
+};
+
+export type IdentityControllerLoginResponse = IdentityControllerLoginResponses[keyof IdentityControllerLoginResponses];
+
+export type IdentityControllerMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/me';
+};
+
+export type IdentityControllerMeErrors = {
+    /**
+     * Нужен вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
+};
+
+export type IdentityControllerMeError = IdentityControllerMeErrors[keyof IdentityControllerMeErrors];
+
+export type IdentityControllerMeResponses = {
+    /**
+     * Проверенная сессия.
+     */
+    200: IdentityResponseDto;
+};
+
+export type IdentityControllerMeResponse = IdentityControllerMeResponses[keyof IdentityControllerMeResponses];
+
+export type IdentityControllerLogoutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/logout';
+};
+
+export type IdentityControllerLogoutErrors = {
+    /**
+     * Запрос с недоверенного источника.
+     */
+    403: ErrorResponseBody;
+    /**
+     * Слишком много запросов.
+     */
+    429: ErrorResponseBody;
+};
+
+export type IdentityControllerLogoutError = IdentityControllerLogoutErrors[keyof IdentityControllerLogoutErrors];
+
+export type IdentityControllerLogoutResponses = {
+    /**
+     * Сессия отозвана.
+     */
+    204: void;
+};
+
+export type IdentityControllerLogoutResponse = IdentityControllerLogoutResponses[keyof IdentityControllerLogoutResponses];
+
+export type IdentityControllerPasswordData = {
+    body: ChangePasswordDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/password';
+};
+
+export type IdentityControllerPasswordErrors = {
+    /**
+     * Некорректный новый пароль.
+     */
+    400: ErrorResponseBody;
+    /**
+     * Нужен вход или неверный текущий пароль.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Запрос с недоверенного источника.
+     */
+    403: ErrorResponseBody;
+    /**
+     * Слишком много попыток.
+     */
+    429: ErrorResponseBody;
+};
+
+export type IdentityControllerPasswordError = IdentityControllerPasswordErrors[keyof IdentityControllerPasswordErrors];
+
+export type IdentityControllerPasswordResponses = {
+    /**
+     * Пароль изменён; требуется новый вход.
+     */
+    204: void;
+};
+
+export type IdentityControllerPasswordResponse = IdentityControllerPasswordResponses[keyof IdentityControllerPasswordResponses];
 
 export type PatientsControllerFindAllData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Сколько записей вернуть.
+         */
+        limit?: number;
+        /**
+         * Курсор из `nextCursor` предыдущего ответа. Значение opaque: разбирать и конструировать его клиент не должен.
+         */
+        cursor?: string;
+    };
     url: '/api/v1/patients';
 };
 
+export type PatientsControllerFindAllErrors = {
+    /**
+     * Параметры страницы или курсор некорректны.
+     */
+    400: ErrorResponseBody;
+    /**
+     * Требуется вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
+};
+
+export type PatientsControllerFindAllError = PatientsControllerFindAllErrors[keyof PatientsControllerFindAllErrors];
+
 export type PatientsControllerFindAllResponses = {
     /**
-     * Список пациентов текущей организации.
+     * Страница пациентов текущей организации.
      */
-    200: Array<PatientResponseDto>;
+    200: PatientsPageDto;
 };
 
 export type PatientsControllerFindAllResponse = PatientsControllerFindAllResponses[keyof PatientsControllerFindAllResponses];
@@ -103,6 +366,14 @@ export type PatientsControllerCreateErrors = {
      * Данные не прошли валидацию.
      */
     400: ErrorResponseBody;
+    /**
+     * Требуется вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
 };
 
 export type PatientsControllerCreateError = PatientsControllerCreateErrors[keyof PatientsControllerCreateErrors];
@@ -115,6 +386,39 @@ export type PatientsControllerCreateResponses = {
 };
 
 export type PatientsControllerCreateResponse = PatientsControllerCreateResponses[keyof PatientsControllerCreateResponses];
+
+export type PatientsControllerSearchData = {
+    body: SearchPatientsDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/patients/search';
+};
+
+export type PatientsControllerSearchErrors = {
+    /**
+     * Параметры страницы или курсор некорректны.
+     */
+    400: ErrorResponseBody;
+    /**
+     * Требуется вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
+};
+
+export type PatientsControllerSearchError = PatientsControllerSearchErrors[keyof PatientsControllerSearchErrors];
+
+export type PatientsControllerSearchResponses = {
+    /**
+     * Страница пациентов, удовлетворяющих фильтру.
+     */
+    200: PatientsPageDto;
+};
+
+export type PatientsControllerSearchResponse = PatientsControllerSearchResponses[keyof PatientsControllerSearchResponses];
 
 export type PatientsControllerDeleteData = {
     body?: never;
@@ -133,6 +437,14 @@ export type PatientsControllerDeleteErrors = {
      * Идентификатор пациента имеет неверный формат.
      */
     400: ErrorResponseBody;
+    /**
+     * Требуется вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
     /**
      * Пациент не найден.
      */
@@ -168,6 +480,14 @@ export type PatientsControllerFindOneErrors = {
      */
     400: ErrorResponseBody;
     /**
+     * Требуется вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
+    /**
      * Пациент не найден.
      */
     404: ErrorResponseBody;
@@ -201,6 +521,14 @@ export type PatientsControllerUpdateErrors = {
      * Данные не прошли валидацию.
      */
     400: ErrorResponseBody;
+    /**
+     * Требуется вход.
+     */
+    401: ErrorResponseBody;
+    /**
+     * Недостаточно прав или требуется смена пароля.
+     */
+    403: ErrorResponseBody;
     /**
      * Пациент не найден.
      */

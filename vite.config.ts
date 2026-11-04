@@ -1,9 +1,20 @@
 import tailwindcss from '@tailwindcss/vite';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import { sveltekit } from '@sveltejs/kit/vite';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+	server: {
+		proxy: {
+			'/api': {
+				target:
+					process.env.API_INTERNAL_ORIGIN ||
+					loadEnv(mode, process.cwd(), '').API_INTERNAL_ORIGIN ||
+					'http://127.0.0.1:3000'
+			}
+		}
+	},
 	plugins: [tailwindcss(), sveltekit()],
 	test: {
 		expect: { requireAssertions: true },
@@ -33,4 +44,4 @@ export default defineConfig({
 			}
 		]
 	}
-});
+}));

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { PatientsControllerCreateData, PatientsControllerCreateErrors, PatientsControllerCreateResponses, PatientsControllerDeleteData, PatientsControllerDeleteErrors, PatientsControllerDeleteResponses, PatientsControllerFindAllData, PatientsControllerFindAllResponses, PatientsControllerFindOneData, PatientsControllerFindOneErrors, PatientsControllerFindOneResponses, PatientsControllerUpdateData, PatientsControllerUpdateErrors, PatientsControllerUpdateResponses } from './types.gen';
+import type { IdentityControllerLoginData, IdentityControllerLoginErrors, IdentityControllerLoginResponses, IdentityControllerLogoutData, IdentityControllerLogoutErrors, IdentityControllerLogoutResponses, IdentityControllerMeData, IdentityControllerMeErrors, IdentityControllerMeResponses, IdentityControllerPasswordData, IdentityControllerPasswordErrors, IdentityControllerPasswordResponses, PatientsControllerCreateData, PatientsControllerCreateErrors, PatientsControllerCreateResponses, PatientsControllerDeleteData, PatientsControllerDeleteErrors, PatientsControllerDeleteResponses, PatientsControllerFindAllData, PatientsControllerFindAllErrors, PatientsControllerFindAllResponses, PatientsControllerFindOneData, PatientsControllerFindOneErrors, PatientsControllerFindOneResponses, PatientsControllerSearchData, PatientsControllerSearchErrors, PatientsControllerSearchResponses, PatientsControllerUpdateData, PatientsControllerUpdateErrors, PatientsControllerUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -19,15 +19,92 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
+ * Войти
+ */
+export const identityControllerLogin = <ThrowOnError extends boolean = false>(options: Options<IdentityControllerLoginData, ThrowOnError>): RequestResult<IdentityControllerLoginResponses, IdentityControllerLoginErrors, ThrowOnError> => (options.client ?? client).post<IdentityControllerLoginResponses, IdentityControllerLoginErrors, ThrowOnError>({
+    url: '/api/v1/auth/login',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Текущий пользователь
+ */
+export const identityControllerMe = <ThrowOnError extends boolean = false>(options?: Options<IdentityControllerMeData, ThrowOnError>): RequestResult<IdentityControllerMeResponses, IdentityControllerMeErrors, ThrowOnError> => (options?.client ?? client).get<IdentityControllerMeResponses, IdentityControllerMeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/auth/me',
+    ...options
+});
+
+/**
+ * Выйти
+ */
+export const identityControllerLogout = <ThrowOnError extends boolean = false>(options?: Options<IdentityControllerLogoutData, ThrowOnError>): RequestResult<IdentityControllerLogoutResponses, IdentityControllerLogoutErrors, ThrowOnError> => (options?.client ?? client).post<IdentityControllerLogoutResponses, IdentityControllerLogoutErrors, ThrowOnError>({ url: '/api/v1/auth/logout', ...options });
+
+/**
+ * Сменить пароль и завершить все сессии
+ */
+export const identityControllerPassword = <ThrowOnError extends boolean = false>(options: Options<IdentityControllerPasswordData, ThrowOnError>): RequestResult<IdentityControllerPasswordResponses, IdentityControllerPasswordErrors, ThrowOnError> => (options.client ?? client).post<IdentityControllerPasswordResponses, IdentityControllerPasswordErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/auth/password',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Список пациентов
  */
-export const patientsControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<PatientsControllerFindAllData, ThrowOnError>): RequestResult<PatientsControllerFindAllResponses, unknown, ThrowOnError> => (options?.client ?? client).get<PatientsControllerFindAllResponses, unknown, ThrowOnError>({ url: '/api/v1/patients', ...options });
+export const patientsControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<PatientsControllerFindAllData, ThrowOnError>): RequestResult<PatientsControllerFindAllResponses, PatientsControllerFindAllErrors, ThrowOnError> => (options?.client ?? client).get<PatientsControllerFindAllResponses, PatientsControllerFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/patients',
+    ...options
+});
 
 /**
  * Создать пациента
  */
 export const patientsControllerCreate = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerCreateData, ThrowOnError>): RequestResult<PatientsControllerCreateResponses, PatientsControllerCreateErrors, ThrowOnError> => (options.client ?? client).post<PatientsControllerCreateResponses, PatientsControllerCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
     url: '/api/v1/patients',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Поиск пациентов по имени
+ */
+export const patientsControllerSearch = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerSearchData, ThrowOnError>): RequestResult<PatientsControllerSearchResponses, PatientsControllerSearchErrors, ThrowOnError> => (options.client ?? client).post<PatientsControllerSearchResponses, PatientsControllerSearchErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/patients/search',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -38,17 +115,38 @@ export const patientsControllerCreate = <ThrowOnError extends boolean = false>(o
 /**
  * Удалить пациента
  */
-export const patientsControllerDelete = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerDeleteData, ThrowOnError>): RequestResult<PatientsControllerDeleteResponses, PatientsControllerDeleteErrors, ThrowOnError> => (options.client ?? client).delete<PatientsControllerDeleteResponses, PatientsControllerDeleteErrors, ThrowOnError>({ url: '/api/v1/patients/{patientId}', ...options });
+export const patientsControllerDelete = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerDeleteData, ThrowOnError>): RequestResult<PatientsControllerDeleteResponses, PatientsControllerDeleteErrors, ThrowOnError> => (options.client ?? client).delete<PatientsControllerDeleteResponses, PatientsControllerDeleteErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/patients/{patientId}',
+    ...options
+});
 
 /**
  * Получить пациента
  */
-export const patientsControllerFindOne = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerFindOneData, ThrowOnError>): RequestResult<PatientsControllerFindOneResponses, PatientsControllerFindOneErrors, ThrowOnError> => (options.client ?? client).get<PatientsControllerFindOneResponses, PatientsControllerFindOneErrors, ThrowOnError>({ url: '/api/v1/patients/{patientId}', ...options });
+export const patientsControllerFindOne = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerFindOneData, ThrowOnError>): RequestResult<PatientsControllerFindOneResponses, PatientsControllerFindOneErrors, ThrowOnError> => (options.client ?? client).get<PatientsControllerFindOneResponses, PatientsControllerFindOneErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/patients/{patientId}',
+    ...options
+});
 
 /**
  * Обновить пациента
  */
 export const patientsControllerUpdate = <ThrowOnError extends boolean = false>(options: Options<PatientsControllerUpdateData, ThrowOnError>): RequestResult<PatientsControllerUpdateResponses, PatientsControllerUpdateErrors, ThrowOnError> => (options.client ?? client).patch<PatientsControllerUpdateResponses, PatientsControllerUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'medved-session',
+            type: 'apiKey'
+        }],
     url: '/api/v1/patients/{patientId}',
     ...options,
     headers: {
